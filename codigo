@@ -1,0 +1,388 @@
+#Identificar NULLS uno a uno en una tabla:
+
+SELECT  
+count (*)
+FROM `rich-tea-469821-s3.spotify_2023.track_in_competition - competition`
+where in_shazam_charts IS NULL;
+SELECT  
+count (*)
+FROM `rich-tea-469821-s3.spotify_2023.track_technical_info - technical_info`
+where `key` IS NULL;
+
+#Identificar NULLS con todas las columnas al tiempo de una tabla:
+SELECT
+  COUNTIF(track_id IS NULL) AS NULL1,
+  COUNTIF(bpm IS NULL) AS NULL2,
+  COUNTIF(`key` IS NULL) AS NULL3,
+  COUNTIF(mode IS NULL) AS NULL4,
+  COUNTIF(`danceability_%` IS NULL) AS NULL5,
+  COUNTIF(`valence_%` IS NULL) AS NULL6,
+  COUNTIF(`energy_%` IS NULL) AS NULL7,
+  COUNTIF(`acousticness_%` IS NULL) AS NULL8,
+  COUNTIF(`instrumentalness_%` IS NULL) AS NULL9,
+  COUNTIF(`liveness_%` IS NULL) AS NULL10,
+  COUNTIF(`speechiness_%` IS NULL) AS NULL11
+FROM `rich-tea-469821-s3.spotify_2023.track_technical_info - technical_info`;
+
+# Identificar NULLS en las 3 tabals
+SELECT
+'track_technical_info - technical_info' AS nombre_tabla,
+  COUNTIF(track_id IS NULL) AS NULL1,
+  COUNTIF(bpm IS NULL) AS NULL2,
+  COUNTIF(`key` IS NULL) AS NULL3,
+  COUNTIF(mode IS NULL) AS NULL4,
+  COUNTIF(`danceability_%` IS NULL) AS NULL5,
+  COUNTIF(`valence_%` IS NULL) AS NULL6,
+  COUNTIF(`energy_%` IS NULL) AS NULL7,
+  COUNTIF(`acousticness_%` IS NULL) AS NULL8,
+  COUNTIF(`instrumentalness_%` IS NULL) AS NULL9,
+  COUNTIF(`liveness_%` IS NULL) AS NULL10,
+  COUNTIF(`speechiness_%` IS NULL) AS NULL11
+FROM `rich-tea-469821-s3.spotify_2023.track_technical_info - technical_info`
+
+UNION ALL
+select
+'track_in_spotify`' AS nombre_tabla,
+  COUNTIF(track_id IS NULL) AS NULL1,
+  COUNTIF(track_name IS NULL) AS NULL2,
+  COUNTIF(artist_name IS NULL) AS NULL3,
+  COUNTIF(artist_count IS NULL) AS NULL4,
+  COUNTIF(released_year IS NULL) AS NULL5,
+  COUNTIF(released_month IS NULL) AS NULL6,
+  COUNTIF(released_day IS NULL) AS NULL7,
+  COUNTIF(in_spotify_playlists IS NULL) AS NULL8,
+  COUNTIF(in_spotify_charts IS NULL) AS NULL9,
+  COUNTIF(streams IS NULL) AS NULL10,
+  NULL AS NULL11
+FROM `rich-tea-469821-s3.spotify_2023.track_in_spotify`
+
+UNION ALL
+select
+'track_in_competition - competition`' AS nombre_tabla,
+  COUNTIF(track_id IS NULL) AS NULL1,
+  COUNTIF(in_apple_playlists IS NULL) AS NULL2,
+  COUNTIF(in_apple_charts IS NULL) AS NULL3,
+  COUNTIF(in_deezer_playlists IS NULL) AS NULL4,
+  COUNTIF(in_deezer_charts IS NULL) AS NULL5,
+  COUNTIF(in_shazam_charts IS NULL) AS NULL6,
+  NULL AS NULL7,
+  NULL AS  NULL8,
+  NULL AS  NULL9,
+  NULL AS NULL10,
+  NULL AS NULL11
+FROM `rich-tea-469821-s3.spotify_2023.track_in_competition - competition`;
+
+#Identificar DUPLICADOS, en una sola tabla:
+SELECT
+track_name,
+artist_name,
+count (*) AS total_duplicados
+from `rich-tea-469821-s3.spotify_2023.track_in_spotify`
+group by track_name, artist_name
+having count(*)>1;
+
+# Identificar DUPLICADOS, en todas las tablas:
+SELECT
+track_name,
+artist_name,
+count (*) AS total_duplicados
+from `rich-tea-469821-s3.spotify_2023.track_in_spotify`
+group by track_name, artist_name
+having count(*)>1
+
+UNION ALL
+SELECT
+track_id,
+mode,
+count (*) AS total_duplicados
+from `rich-tea-469821-s3.spotify_2023.track_technical_info - technical_info`
+group by track_id,mode
+having count(*)>1;
+
+
+#Identificar valores ATIPICOS en variables categoricas en una tabla (Solo para data type String)
+SELECT 
+ REGEXP_REPLACE(track_name, r'[^a-zA-Z0-9 ]', ' ') AS track_name,
+ REGEXP_REPLACE(track_id, r'[^a-zA-Z0-9 ]', ' ') AS track_id,
+ REGEXP_REPLACE(artist_name, r'[^a-zA-Z0-9 ]', ' ') AS artist_name,
+ REGEXP_REPLACE(streams, r'[^a-zA-Z0-9 ]', ' ') AS streams
+from `rich-tea-469821-s3.spotify_2023.track_in_spotify`;
+
+#Identificar valores ATIPICOS en variables categoricas en todas las tablas (Solo para data type String)
+SELECT 
+ REGEXP_REPLACE(track_name, r'[^a-zA-Z0-9 ]', ' ') AS track_name,
+ REGEXP_REPLACE(track_id, r'[^a-zA-Z0-9 ]', ' ') AS track_id,
+ REGEXP_REPLACE(artist_name, r'[^a-zA-Z0-9 ]', ' ') AS artist_name,
+ REGEXP_REPLACE(streams, r'[^a-zA-Z0-9 ]', ' ') AS streams
+from `rich-tea-469821-s3.spotify_2023.track_in_spotify`;
+
+SELECT 
+ REGEXP_REPLACE(`key`, r'[^a-zA-Z0-9 ]', ' ') AS key,
+ REGEXP_REPLACE(track_id, r'[^a-zA-Z0-9 ]', ' ') AS track_id,
+ REGEXP_REPLACE(mode, r'[^a-zA-Z0-9 ]', ' ') AS mode
+ 
+from `rich-tea-469821-s3.spotify_2023.track_technical_info - technical_info`;
+
+SELECT 
+ REGEXP_REPLACE(track_id, r'[^a-zA-Z0-9 ]', ' ') AS track_id
+from `rich-tea-469821-s3.spotify_2023.track_in_competition - competition`;
+
+#Identificar valores ATIPICOS en variables numericas en una tabla:
+SELECT
+  column,
+  MIN(valor) AS min_valor,
+  MAX(valor) AS max_valor,
+  AVG(valor) AS avg_valor
+FROM (
+  SELECT *
+  FROM `rich-tea-469821-s3.spotify_2023.track_technical_info - technical_info`
+  UNPIVOT(valor FOR column IN (bpm,`danceability_%`, `valence_%`, `energy_%`, `acousticness_%`, `instrumentalness_%`, `liveness_%`, `speechiness_%`))
+)
+GROUP BY column;
+
+#Identificar valores ATIPICOS en variables numericas en las 3 tablas:
+SELECT
+  column,
+  MIN(valor) AS min_valor,
+  MAX(valor) AS max_valor,
+  AVG(valor) AS avg_valor
+FROM (
+  SELECT *
+  FROM `rich-tea-469821-s3.spotify_2023.track_technical_info - technical_info`
+  UNPIVOT(valor FOR column IN (bpm,`danceability_%`, `valence_%`, `energy_%`, `acousticness_%`, `instrumentalness_%`, `liveness_%`, `speechiness_%`))
+)
+GROUP BY column;
+
+SELECT
+  column,
+  MIN(valor) AS min_valor,
+  MAX(valor) AS max_valor,
+  AVG(valor) AS avg_valor
+FROM (
+  SELECT *
+  FROM `rich-tea-469821-s3.spotify_2023.track_in_competition - competition`
+  UNPIVOT(valor FOR column IN (in_apple_playlists,in_apple_charts,in_deezer_playlists,in_deezer_charts,in_shazam_charts))
+)
+GROUP BY column;
+
+SELECT
+  column,
+  MIN(valor) AS min_valor,
+  MAX(valor) AS max_valor,
+  AVG(valor) AS avg_valor
+FROM (
+  SELECT *
+  FROM `rich-tea-469821-s3.spotify_2023.track_in_spotify`
+  UNPIVOT(valor FOR column IN (artist_count,released_year,released_month,released_day,in_spotify_playlists,in_spotify_charts))
+)
+GROUP BY column;
+
+#Verificar y cambiar el tipo de datos:
+select
+cast (streams AS INT64) AS streams_new
+from `rich-tea-469821-s3.spotify_2023.track_in_spotify`
+where cast(streams AS STRING) not like '%A%';
+
+# Max- Min - Avg de STREAMS con cambio de data type a INT:
+SELECT
+  column,
+  MIN(valor) AS min_valor,
+  MAX(valor) AS max_valor,
+  AVG(valor) AS avg_valor
+FROM (
+  SELECT *
+  FROM (
+    SELECT SAFE_CAST(streams AS INT64) AS streams_new
+    FROM `rich-tea-469821-s3.spotify_2023.track_in_spotify`
+  )
+  UNPIVOT(valor FOR column IN (streams_new))
+)
+GROUP BY column;
+
+#Query general con la nueva variable STREAMS como INTEGER data type +  las columnas de las 3 tablas completas:
+SELECT
+  column,
+  MIN(valor) AS min_valor,
+  MAX(valor) AS max_valor,
+  AVG(valor) AS avg_valor
+FROM (
+  SELECT *
+  FROM `rich-tea-469821-s3.spotify_2023.track_technical_info - technical_info`
+  UNPIVOT(valor FOR column IN (bpm,`danceability_%`, `valence_%`, `energy_%`, `acousticness_%`, `instrumentalness_%`, `liveness_%`, `speechiness_%`))
+)
+GROUP BY column;
+
+SELECT
+  column,
+  MIN(valor) AS min_valor,
+  MAX(valor) AS max_valor,
+  AVG(valor) AS avg_valor
+FROM (
+  SELECT *
+  FROM `rich-tea-469821-s3.spotify_2023.track_in_competition - competition`
+  UNPIVOT(valor FOR column IN (in_apple_playlists,in_apple_charts,in_deezer_playlists,in_deezer_charts,in_shazam_charts))
+)
+GROUP BY column;
+
+SELECT
+  column,
+  MIN(valor) AS min_valor,
+  MAX(valor) AS max_valor,
+  AVG(valor) AS avg_valor
+FROM (
+  SELECT *
+  FROM `rich-tea-469821-s3.spotify_2023.track_in_spotify`
+  UNPIVOT(valor FOR column IN (artist_count,released_year,released_month,released_day,in_spotify_playlists,in_spotify_charts))
+)
+GROUP BY column;
+
+SELECT
+  column,
+  MIN(valor) AS min_valor,
+  MAX(valor) AS max_valor,
+  AVG(valor) AS avg_valor
+FROM (
+  SELECT *
+  FROM (
+    SELECT SAFE_CAST(streams AS INT64) AS streams_new
+    FROM `rich-tea-469821-s3.spotify_2023.track_in_spotify`
+  )
+  UNPIVOT(valor FOR column IN (streams_new))
+)
+GROUP BY column;
+
+#CREAR Tablas nuevas ya corregidas y limpias.
+#Tabla limpia 1
+CREATE OR REPLACE TABLE `rich-tea-469821-s3.spotify_2023.new_track_competition` AS
+SELECT
+  -- Limpieza del ID
+  REGEXP_REPLACE(CAST(track_id AS STRING), r'[:]', '') AS track_id,
+
+  -- Variables numéricas, con reemplazo de nulos en Shazam
+  in_apple_playlists,
+  in_apple_charts,
+  in_deezer_playlists,
+  in_deezer_charts,
+  IFNULL(in_shazam_charts, 0) AS in_shazam_charts
+
+FROM `rich-tea-469821-s3.spotify_2023.track_in_competition - competition`;
+
+
+# Tabla limpia 2
+CREATE OR REPLACE TABLE `rich-tea-469821-s3.spotify_2023.technical_info_new` AS
+SELECT
+  -- Variables categóricas limpias y reemplazo de nulls
+  REGEXP_REPLACE(CAST(track_id AS STRING), r'[:]', '') AS track_id,
+  REGEXP_REPLACE(CAST(mode AS STRING), r'[^a-zA-Z0-9 ]', ' ') AS mode,
+  REGEXP_REPLACE(IFNULL(`key`, 'No data'), r'[^a-zA-Z0-9 ]', ' ') AS `key`,
+
+  -- Traer las demas columnas
+  bpm,
+  `danceability_%`,
+  `valence_%`,
+  `energy_%`,
+  `acousticness_%`,
+  `instrumentalness_%`,
+  `liveness_%`,
+  `speechiness_%`
+
+FROM `rich-tea-469821-s3.spotify_2023.track_technical_info - technical_info`;
+
+# Tabla limpia 3
+-- Crear tabla corregida en un solo paso
+CREATE OR REPLACE TABLE `rich-tea-469821-s3.spotify_2023.new_in_spotify2` AS
+WITH cleaned AS (
+  SELECT DISTINCT
+    -- Limpieza de categóricas
+    REGEXP_REPLACE(track_name, r'[^a-zA-Z0-9 ]', ' ') AS track_name,
+    REGEXP_REPLACE(track_id, r'[:]', '') AS track_id,
+    REGEXP_REPLACE(artist_name, r'[^a-zA-Z0-9 ]', ' ') AS artist_name,
+
+    artist_count,
+    released_year,
+    released_month,
+    released_day,
+    in_spotify_playlists,
+    in_spotify_charts,
+
+    -- Quitar caracteres raros en streams y convertir a INT
+    SAFE_CAST(
+      REGEXP_REPLACE(CAST(streams AS STRING), r'[^0-9]', '') AS INT64
+    ) AS streams
+  FROM `rich-tea-469821-s3.spotify_2023.track_in_spotify`
+)
+SELECT
+  track_name,
+  track_id,
+  artist_name,
+  artist_count,
+  released_year,
+  released_month,
+  released_day,
+  in_spotify_playlists,
+  in_spotify_charts,
+  -- Reemplazar nulos en streams por la mediana y asegurar que quede como INT
+  CAST(
+    COALESCE(
+      streams,
+      CAST(PERCENTILE_CONT(streams, 0.5) OVER() AS INT64)
+    ) AS INT64
+  ) AS streams
+FROM cleaned;
+
+
+#UNIR 2 tablas con Left Join
+SELECT
+  T1.*,              -- Todas las columnas de la tabla principal
+  T2.* EXCEPT(track_id)   -- Todas excepto el track_id (para que no quede duplicado)
+FROM `rich-tea-469821-s3.spotify_2023.track_spotify_new` T1
+LEFT JOIN `rich-tea-469821-s3.spotify_2023.track_competition_new` T2
+ON T1.track_id = T2.track_id;
+
+#Unir las 3 tablas y dejar el track ID de primera columna
+CREATE OR REPLACE TABLE `rich-tea-469821-s3.spotify_2023.union_tablas` AS
+SELECT
+  t1.track_id,
+
+  DATE(
+    CAST(t3.released_year AS INT64), #Crear variable de fecha de lanzamiento
+    CAST(t3.released_month AS INT64),
+    CAST(t3.released_day AS INT64)
+  ) AS fecha_lanzamiento,
+
+  (IFNULL(t2.in_spotify_playlists,0)   #Crear variable de participación total en la lista de reproducción
+   + IFNULL(t2.in_apple_playlists,0) 
+   + IFNULL(t2.in_deezer_playlists,0)) AS all_playlists,
+
+  t1.* EXCEPT(track_id),
+  t2.* EXCEPT(track_id),
+  t3.* EXCEPT(track_id, released_year, released_month, released_day)
+
+FROM `rich-tea-469821-s3.spotify_2023.track_spotify_new` t1 #Crear tabla uniendo las 3 tablas
+LEFT JOIN `rich-tea-469821-s3.spotify_2023.track_competition_new` t2
+  ON t1.track_id = t2.track_id
+LEFT JOIN `rich-tea-469821-s3.spotify_2023.technical_info_new` t3
+  ON t1.track_id = t3.track_id;
+
+# Tabla auxiliar con la cantidad de canciones por artistas solistas:
+WITH tabla_auxiliar AS (
+  SELECT
+    artist_name,
+    track_id,
+    track_name
+  FROM `rich-tea-469821-s3.spotify_2023.union_tablas`
+  WHERE artist_count = 1   -- Filtra solo artistas solistas
+)
+# Correlacion entre variables
+SELECT
+  artist_name,
+  COUNT(track_id) AS total_canciones_solista
+FROM tabla_auxiliar
+GROUP BY artist_name
+ORDER BY total_canciones_solista DESC;
+
+SELECT
+  CORR(SAFE_CAST(streams AS FLOAT64), SAFE_CAST(all_playlists AS FLOAT64)) AS correlacion, #Menor correlacion
+  CORR(SAFE_CAST(`danceability_%` AS FLOAT64), SAFE_CAST(`energy_%` AS FLOAT64)) AS correlacion1, #Mayor correlacion
+  CORR(SAFE_CAST(streams AS FLOAT64), SAFE_CAST(`danceability_%` AS FLOAT64)) AS correlacion2 #Menor correlacion
+FROM `rich-tea-469821-s3.spotify_2023.union_tablas`;
