@@ -386,3 +386,18 @@ SELECT
   CORR(SAFE_CAST(`danceability_%` AS FLOAT64), SAFE_CAST(`energy_%` AS FLOAT64)) AS correlacion1, #Mayor correlacion
   CORR(SAFE_CAST(streams AS FLOAT64), SAFE_CAST(`danceability_%` AS FLOAT64)) AS correlacion2 #Menor correlacion
 FROM `rich-tea-469821-s3.spotify_2023.union_tablas`;
+
+#Quitar % del nombre de las columnas para pregunta de negocio
+CREATE OR REPLACE VIEW `rich-tea-469821-s3.spotify_2023.union_tablas_clean` AS
+SELECT
+  track_id,
+  artist_name,
+  streams,
+  `danceability_%` AS danceability,
+  `valence_%` AS valence,
+  `energy_%` AS energy,
+  `acousticness_%` AS acousticness,
+  `instrumentalness_%` AS instrumentalness,
+  `liveness_%` AS liveness,
+  `speechiness_%` AS speechiness
+FROM `rich-tea-469821-s3.spotify_2023.union_tablas`;
